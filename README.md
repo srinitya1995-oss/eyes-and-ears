@@ -1,179 +1,233 @@
 # Eyes & Ears
 
-**A visual QA agent that actually looks at your running app.**
+**The design quality toolkit for AI-generated software.**
 
-Code reviewers read code. Linters check syntax. Accessibility scanners check ARIA attributes. None of them open their eyes and LOOK at the pixels on screen. Eyes & Ears does.
+Your AI writes code that compiles. Tests pass. Types check. And the UI looks like every other AI-generated interface — technically correct, emotionally dead, forgettable.
 
-It captures screenshots of your running application, evaluates what it sees against a structured critique framework, identifies anti-patterns, and produces specific fixes — with exact CSS values, not vague suggestions.
+Eyes & Ears is a unified toolkit that fixes the entire design quality pipeline: how you DESIGN (feel-first, not pixel-first), how you EVALUATE (emotional impact, not code compliance), how you TEST (screenshots of running apps, not code review), and how you know when to SHIP (product readiness, not feature completeness).
 
 ---
 
-## Why This Exists
-
-AI-generated UI has a quality control problem. The code compiles. The types check. The tests pass. And the result looks like every other AI-generated interface.
-
-The gap isn't in CODE quality — it's in VISUAL quality. No tool in the development pipeline actually looks at the rendered pixels and asks: "Is this good? Would a senior designer approve this?"
-
-Eyes & Ears fills that gap. It's the design review that happens automatically, every time.
-
-## How It Works
+## The System
 
 ```
-Trigger UI State → Capture Screenshot → Evaluate Against Rubric → Report or Fix
+eyes-and-ears/
+├── SKILL.md              ← Visual QA Agent (the core — screenshots + critiques)
+└── skills/
+    ├── soul-check/       ← Emotional quality scoring (7 tests)
+    ├── soul-design/      ← Feel-first design workflow (7 questions → mockup → code)
+    ├── soul-ship/        ← Product shipping readiness audit (35 items)
+    └── soul-phantom/     ← Dev test server for programmatic UI testing
 ```
 
-Four modes, each serving a different point in the development lifecycle:
+| Module | What it does | When to use |
+|--------|-------------|-------------|
+| **Eyes & Ears** | Screenshots your running app, evaluates the pixels, fixes what's wrong | After building UI — "does this look right?" |
+| **Soul Check** | Scores UI on 7 emotional-impact dimensions | After any design work — "how does this make people feel?" |
+| **Soul Design** | 7-question creative brief → HTML mockup → self-check → production code | Before building UI — "what should this feel like?" |
+| **Soul Ship** | 35-item product audit across engineering, product, and quality | Before launching — "am I actually ready?" |
+| **Soul Phantom** | HTTP endpoints to trigger UI states + capture screenshots | During development — "let AI agents see my app" |
 
-| Mode | When | What it does |
-|------|------|-------------|
-| **Mockup Review** | Before writing production code | Evaluates HTML mockups. "Is this worth building?" |
-| **Live App Review** | After implementation | Screenshots the running app. "Does this look right?" |
-| **Comparison** | After implementing a mockup | Captures both and diffs them. "Does the code match the design?" |
-| **UX Flow Audit** | Before shipping | Traces user journeys through code. "Does the flow make sense?" |
+## Install
 
-## Quick Start
-
-### Install
 ```bash
-# Claude Code
+# Claude Code — installs all modules
 npx skills add srinitya1995-oss/eyes-and-ears
 
-# Manual
-cp -r SKILL.md references/ your-project/.claude/skills/eyes-and-ears/
+# Manual — copy into your project
+cp -r . your-project/.claude/skills/eyes-and-ears/
 ```
 
-### Run a review
-```
-> "The app is running at localhost:3000. Screenshot the home page and settings page. Run a visual QA review."
-```
+## Usage
 
-### With a dev test server (Electron)
+### "I just built a screen. Does it look good?"
 ```
-> "Trigger each state via localhost:9999, capture screenshots, and review for cross-screen consistency."
+> Run Eyes & Ears on the settings page. Screenshot and critique.
 ```
+The agent captures a screenshot, runs the 7-step critique framework, identifies anti-patterns, and gives you 3 specific CSS fixes.
 
-See `references/screenshot-setup.md` for platform-specific capture guides (Electron, Web, Mobile).
+### "I'm about to build a new feature. How should it look?"
+```
+> Run Soul Design for the dashboard. Start with the feel-first brief.
+```
+The agent asks 7 questions about emotion, analogy, and memorable moments, generates an HTML mockup, self-checks against the Soul rubric, then builds production code.
+
+### "Rate this UI honestly."
+```
+> Run a Soul Check on this screen. Score all 7 tests.
+```
+Returns: Breath 7/10, Living 4/10, Continuity 8/10, Repetition 5/10, Sound 2/10, Time 3/10, Choreography 6/10. **Overall: 5.3/10.** With specific guidance on the weakest dimensions.
+
+### "Am I ready to launch?"
+```
+> Run Soul Ship. Full audit.
+```
+Returns: 35-item checklist across 3 tiers (Must-Ship, Must-Monetize, Must-Polish) with go/no-go thresholds for beta, public launch, and paid launch.
+
+### "Set up programmatic testing."
+```
+> Run Soul Phantom. Add the dev test server to my Electron app.
+```
+Adds HTTP endpoints: `curl localhost:9999/settings` (trigger state) + `curl localhost:9999/screenshot` (capture PNG). Works with transparent windows, Electron overlays, and any state machine.
+
+---
 
 ## Architecture
 
 ```
-┌──────────────────────────────────────────────────┐
-│                Eyes & Ears Agent                  │
-│                                                  │
-│  Capture Layer    →    Evaluate Layer   →  Fix   │
-│  (screenshots)         (7-step rubric)     Layer │
-│                        + anti-patterns     (code │
-│  HTTP endpoint,        + consistency       edits │
-│  screencapture,        checking            or    │
-│  or Puppeteer                              report│
-└──────────────────────────────────────────────────┘
+                    ┌─────────────────────┐
+                    │    Soul Design      │
+                    │  (feel-first brief) │
+                    └────────┬────────────┘
+                             │ produces mockup
+                             ▼
+┌──────────────┐    ┌─────────────────────┐    ┌──────────────┐
+│ Soul Phantom │───>│    Eyes & Ears      │───>│  Soul Check  │
+│ (captures    │    │  (visual QA agent)  │    │ (7-test      │
+│  screenshots)│    │  critiques pixels   │    │  scoring)    │
+└──────────────┘    └────────┬────────────┘    └──────────────┘
+                             │
+                             ▼
+                    ┌─────────────────────┐
+                    │    Soul Ship        │
+                    │ (shipping readiness)│
+                    └─────────────────────┘
 ```
 
-### Capture Layer
-Platform-agnostic screenshot acquisition. Supports Electron `capturePage()`, macOS `screencapture`, Puppeteer, and manual screenshots. The HTTP endpoint pattern (`localhost:9999/screenshot`) is recommended for automated workflows.
+**The flow:**
+1. **Soul Design** creates the UI with emotional intention
+2. **Soul Phantom** captures screenshots of the running app
+3. **Eyes & Ears** evaluates the screenshots against the critique framework
+4. **Soul Check** scores the emotional quality on 7 dimensions
+5. **Soul Ship** audits overall product readiness before launch
 
-### Evaluate Layer
-Structured 7-step critique framework:
-1. First Impression (2-second gut reaction)
-2. Hierarchy Check (primary → secondary → tertiary content)
-3. Consistency Check (cross-screen visual language)
-4. Anti-Pattern Scan (8 known AI-generated UI traps)
-5. Screenshot Test ("Would someone share this?")
-6. 3 Specific Fixes (exact CSS values, file paths)
-7. Rating (1-10 with justification)
+Each module works standalone. Together they form a complete design quality pipeline.
 
-See `references/architecture.md` for the prompt engineering strategy and why this order matters.
+## The 7 Emotional-Impact Tests (Soul Check)
 
-### Fix Layer
-Defaults to REPORTING (non-destructive). Auto-fix is opt-in and includes re-evaluation to confirm improvements. Never touches non-visual files.
+| Test | Weight | What it measures |
+|------|--------|-----------------|
+| **Breath** | 20% | Does the screen make you physically exhale in 2 seconds? |
+| **Living** | 15% | Cover the text — is the screen still alive? |
+| **Continuity** | 15% | Do multiple screens feel like one world? |
+| **Repetition** | 10% | Is the 50th view still pleasant? |
+| **Sound** | 15% | Mute and unmute — how much did you lose? |
+| **Time** | 10% | Does 9am feel different from 9pm? |
+| **Choreography** | 15% | Does a state change tell a micro-story? |
 
-## Anti-Patterns Detected
+**Ship threshold: 7.0 overall, no single test below 5.**
+**Premium threshold: 8.5 overall, no single test below 7.**
 
-| Pattern | What Eyes & Ears catches |
-|---------|------------------------|
-| Centered Void | Everything centered, symmetrical, no visual surprise |
-| Token Trap | Perfect design system compliance, zero emotional quality |
-| Safe Palette | Generic dark gray + blue accent + system font |
-| Static Premium | Beautiful first view, identical 50th view |
-| Silent Treatment | No sound design, visual-only interactions |
-| Flat Background | Single color or two-stop gradient, no texture |
-| Linear Robot | All animations ease-in-out, no spring physics |
-| Component Quilt | Good parts, no compositional intention |
+## 8 Anti-Patterns Detected
+
+| Pattern | What it catches |
+|---------|----------------|
+| **Centered Void** | Everything centered, symmetrical, no visual surprise |
+| **Token Trap** | Perfect design tokens, zero emotional quality |
+| **Safe Palette** | Generic #1a1a2e + blue accent + Inter font |
+| **Static Premium** | Beautiful first view, identical on 50th view |
+| **Silent Treatment** | No sound design, visual-only interactions |
+| **Flat Background** | Single color surface, no texture or depth |
+| **Linear Robot** | All animations ease-in-out, no spring physics |
+| **Component Quilt** | Good components, no compositional intention |
+
+## Product Shipping Readiness (Soul Ship)
+
+35 items across 3 tiers:
+
+| Tier | Items | When needed |
+|------|-------|-------------|
+| **Must-Ship** | Tests, CI/CD, migrations, legal, architecture, performance | Before any public release |
+| **Must-Monetize** | Visual quality, retention, positioning, pricing, feedback | Before charging money |
+| **Must-Polish** | Errors, accessibility, i18n, offline, security, docs | Before recommending to friends |
+
+Go/no-go thresholds for: private beta, public beta, paid launch, investor demo.
 
 ## Evaluation Framework
 
-Eyes & Ears includes a golden dataset for calibrating accuracy:
+Eyes & Ears includes a golden dataset for calibrating visual QA accuracy:
 
-| Test Case | Expected Score | Validates |
-|-----------|---------------|-----------|
-| Generic dark dashboard | 3-4/10 | Catches AI-default output |
-| Calm meditation screen | 8-9/10 | Recognizes premium quality |
-| Bootstrap default form | 4-5/10 | Identifies "technically correct, emotionally dead" |
-| Empty state (bad) | 2/10 | Catches zero-effort screens |
+| Metric | Target |
+|--------|--------|
+| Score calibration (vs human rating) | Within ±1 point |
+| Anti-pattern detection rate | >85% |
+| False positive rate | <10% |
+| Fix actionability (specific CSS values) | >90% |
 
-**Accuracy targets:**
-- Score calibration: within ±1 of human rating
-- Anti-pattern detection: >85%
-- False positive rate: <10%
-- Fix actionability: >90% include specific CSS values
-
-See `references/evaluation.md` for the full framework and edge case documentation.
+See `references/evaluation.md` for the full framework, edge cases, and guardrails.
 
 ## Known Limitations
 
-1. **Animation quality requires multi-frame capture.** Single screenshots can't evaluate motion feel. Capture 3-5 frames in quick succession for transition review.
-2. **Sound design is code-evaluated.** The agent reads sound implementation but can't hear audio output.
-3. **Color accuracy depends on screenshot format.** PNG compression and display profiles can shift colors.
-4. **Taste baseline is calibrated to premium consumer apps.** Tell the agent your target aesthetic if it differs (brutalist, retro, enterprise).
-5. **No physical interaction.** The agent can trigger states via HTTP but can't click, scroll, or hover.
+1. **Animation quality** requires multi-frame capture. Single screenshots can't evaluate motion.
+2. **Sound design** is code-evaluated, not heard. The agent reads the implementation.
+3. **No physical interaction.** Can trigger states via HTTP but can't click, scroll, or hover.
+4. **Taste baseline** is calibrated to premium consumer apps. Specify your benchmark if different.
+5. **Color accuracy** depends on screenshot format and display profiles.
 
 ## Observability
 
-Every review session produces structured data:
+Every review session produces structured data for tracking quality over time:
 
 ```json
 {
   "mode": "live",
   "screenshots_captured": 6,
-  "scores": { "home": 7.2, "settings": 6.8 },
+  "soul_scores": { "home": 7.2, "settings": 6.8 },
   "anti_patterns_detected": ["centered_void", "flat_background"],
   "fixes_suggested": 12,
-  "tokens_used": 15420,
-  "duration_ms": 45000
+  "ship_readiness": { "tier1": "9/11", "tier2": "6/10", "tier3": "3/14" }
 }
 ```
 
-Track score trends over time to measure whether visual quality is improving or regressing across releases.
+## Roadmap
 
-## Companion Tools
-
-| Tool | Relationship |
-|------|-------------|
-| [Soul](https://github.com/srinitya1995-oss/soul) | Provides the emotional scoring rubric. Eyes & Ears captures and evaluates; Soul defines what "good" means. |
-| [Shipcheck](https://github.com/srinitya1995-oss/shipcheck) | Item 2.1 (Visual Quality) is assessed BY Eyes & Ears. |
-| frontend-design | Generate UI with frontend-design → evaluate with Eyes & Ears → iterate. |
+- [ ] Playwright integration for automated web app capture
+- [ ] CI integration — run visual QA on every PR that touches UI
+- [ ] Score history — track quality over git commits
+- [ ] Video capture — evaluate animations from recorded clips
+- [ ] Click simulation — AppleScript/Accessibility API for real interaction testing
+- [ ] Moodboard-to-code — inspo images → design language extraction → production code
 
 ## What's Inside
 
 ```
 eyes-and-ears/
-├── SKILL.md                        # Core skill — 4 modes, critique framework
+├── SKILL.md                              # Visual QA Agent — 4 modes, 7-step critique
+├── skills/
+│   ├── soul-check/
+│   │   ├── SKILL.md                      # 7 emotional-impact tests
+│   │   └── references/
+│   │       ├── rubric.md                 # Detailed 1-10 scoring per test
+│   │       ├── anti-patterns.md          # 8 AI-generated UI traps
+│   │       └── examples.md              # Before/after across 3 app types
+│   ├── soul-design/
+│   │   └── SKILL.md                      # Feel-first design workflow
+│   ├── soul-ship/
+│   │   ├── SKILL.md                      # 35-item shipping readiness audit
+│   │   └── references/
+│   │       ├── ci-template.md            # GitHub Actions CI/CD templates
+│   │       ├── decomposition.md          # God file splitting guide
+│   │       ├── retention.md              # Retention mechanism playbook
+│   │       └── positioning.md            # Competitive positioning canvas
+│   └── soul-phantom/
+│       └── SKILL.md                      # Dev test server setup
 ├── references/
-│   ├── architecture.md             # System design, prompt strategy, observability
-│   ├── evaluation.md               # Golden dataset, metrics, edge cases, guardrails
-│   └── screenshot-setup.md         # Platform guides (Electron, Web, Mobile)
-├── README.md
-└── LICENSE
+│   ├── architecture.md                   # System design + prompt strategy
+│   ├── evaluation.md                     # Golden dataset + metrics
+│   └── screenshot-setup.md              # Platform capture guides
+├── LICENSE
+└── README.md
 ```
 
-## Roadmap
+## Philosophy
 
-- [ ] **Playwright integration** — automated browser capture without manual setup
-- [ ] **Diff visualization** — side-by-side mockup vs implementation with highlighted deviations
-- [ ] **CI integration** — run Eyes & Ears on every PR that touches UI files
-- [ ] **Score history** — track visual quality score over git commits
-- [ ] **Video capture** — evaluate animations and transitions from recorded clips
-- [ ] **Multi-device** — capture at multiple viewport sizes in one pass
+The insight: **AI is bad at taste but good at rubrics.**
+
+Tell an AI "make this look premium" and it generates the statistical average of premium. Give it 7 specific tests with detailed scoring criteria and it can honestly evaluate its own work.
+
+Tell an AI "build a settings page" and it generates the safe default. Give it 7 questions about emotion and analogy and it produces something with intention.
+
+The design quality problem isn't a generation problem — it's an evaluation problem. Fix the evaluation and the generation follows.
 
 ## License
 
@@ -181,4 +235,6 @@ eyes-and-ears/
 
 ## Author
 
-Built by [@srinitya](https://twitter.com/srinitya). Born from building a desktop app where AI agents rated the UI 8/10 but the founder rated it 3/10. The agents were reading code, not looking at pixels. Eyes & Ears looks at the pixels.
+Built by [@srinitya](https://twitter.com/srinitya) while building [Pebl](https://github.com/srinitya1995-oss/pebl), a desktop wellness companion. Born from the moment AI agents rated the UI 8/10 and the founder rated it 3/10. The agents were checking code. Nobody was checking pixels. Nobody was checking feelings.
+
+Eyes & Ears checks both.
